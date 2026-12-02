@@ -35,20 +35,16 @@ public class GameStorage {
         return fromJson(json);
     }
 
-    public static void saveGameStats(GameStats stats) {
-        try {
-            Path dirPath = Paths.get(STATISTIC_DIR);
-            if (!Files.exists(dirPath)) {
-                Files.createDirectories(dirPath);
-            }
-
-            String timestamp = LocalDateTime.now().format(FILE_DATE_FORMAT);
-            Path filePath = dirPath.resolve("game_" + timestamp + ".json");
-
-            Files.writeString(filePath, GSON.toJson(stats), StandardCharsets.UTF_8);
-            System.out.println("Статистика игры сохранена в: " + filePath.toAbsolutePath());
-        } catch (IOException e) {
-            System.err.println("Не удалось сохранить статистику: " + e.getMessage());
+    public static Path saveGameStats(GameStats stats) throws IOException {
+        Path dirPath = Paths.get(STATISTIC_DIR);
+        if (!Files.exists(dirPath)) {
+            Files.createDirectories(dirPath);
         }
+
+        String timestamp = LocalDateTime.now().format(FILE_DATE_FORMAT);
+        Path filePath = dirPath.resolve("game_" + timestamp + ".json");
+
+        Files.writeString(filePath, GSON.toJson(stats), StandardCharsets.UTF_8);
+        return filePath;
     }
 }

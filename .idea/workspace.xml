@@ -6,9 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="04670dfb-aae1-411e-a641-b259029c72be" name="Changes" comment=".">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UnoExternalClient/src/main/java/client/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/UnoExternalClient/src/main/java/client/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UnoExternalClient/target/classes/client/Main.class" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/uno/extension/GameStorage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/uno/extension/GameStorage.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/uno/extension/GameStorage.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/uno/extension/GameStorage.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/uno/UnoGameTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/uno/UnoGameTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,26 +50,29 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.UnoGameTest.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.uno-game [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.uno-game [test].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Lazur/IdeaProjects/Task_2_OOP/UnoExternalClient/src/main&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/Lazur/IdeaProjects/Task_2_OOP/UnoExternalClient/src/Main.java&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;MavenSettings&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "Application.UnoGui.executor": "Run",
+    "JUnit.UnoGameTest.executor": "Run",
+    "Maven.uno-external-client [clean].executor": "Run",
+    "Maven.uno-external-client [test].executor": "Run",
+    "Maven.uno-game [install].executor": "Run",
+    "Maven.uno-game [test].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/Lazur/IdeaProjects/Task_2_OOP/UnoExternalClient/src/main",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/Lazur/IdeaProjects/Task_2_OOP/UnoExternalClient/src/Main.java",
+    "settings.editor.selected.configurable": "MavenSettings"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\Lazur\IdeaProjects\Task_2_OOP\UnoExternalClient\src\main" />
@@ -115,7 +119,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795700733976</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary=".">
+      <option name="closed" value="true" />
+      <created>1796203795748</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796203795749</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

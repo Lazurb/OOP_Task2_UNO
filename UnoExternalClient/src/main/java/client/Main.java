@@ -8,6 +8,8 @@ import uno.model.CardColor;
 import uno.model.GameContext;
 import uno.view.ConsoleView;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 
@@ -37,14 +39,18 @@ public class Main {
             view.renderEvents(context);
         }
 
-        // Вывод итогов и сохранение статистики
         GameStats stats = context.getStats();
         System.out.println("\n=== ИГРА ОКОНЧЕНА ===");
         System.out.println("Победитель: Игрок " + stats.getWinnerIndex());
         System.out.println("Очки победителя: " + stats.getWinnerScore());
         System.out.println("Всего сыграно карт: " + stats.getTotalCardsPlayed());
 
-        GameStorage.saveGameStats(stats);
+        try {
+            Path savedPath = GameStorage.saveGameStats(stats);
+            System.out.println("Статистика игры сохранена в: " + savedPath.toAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("Не удалось сохранить статистику: " + e.getMessage());
+        }
     }
 
     private static void handleHumanTurn(GameContext context, ConsoleView view, Scanner scanner) {
