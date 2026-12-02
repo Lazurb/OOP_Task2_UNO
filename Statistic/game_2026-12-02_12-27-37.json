@@ -1,0 +1,90 @@
+{
+  "playedCardsByPlayer": {
+    "0": [
+      {
+        "color": "BLUE",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "YELLOW",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "RED",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      }
+    ],
+    "1": [
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "YELLOW",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "BLUE",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "GREEN",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      }
+    ]
+  },
+  "winnerIndex": 0,
+  "winnerScore": 7
+}

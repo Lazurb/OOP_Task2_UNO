@@ -5,33 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="04670dfb-aae1-411e-a641-b259029c72be" name="Changes" comment=".">
-      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/exception/InvalidMoveException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/extension/GameStats.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/extension/GameStorage.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/model/CardValue.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/model/Deck.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/model/GameContext.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/model/GameDirection.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/uno/view/ConsoleView.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/exception/InvalidMoveException.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/extension/GameStats.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/extension/GameStorage.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/model/CardValue.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/model/Deck.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/model/DiscardPile.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/model/GameDirection.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/uno/view/ConsoleView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task_2_OOP.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/external_uno_save.json" beforeDir="false" afterPath="$PROJECT_DIR$/external_uno_save.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/Main.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/uno/model/Card.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/uno/model/Card.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/uno/model/GameContext.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/uno/model/GameContext.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/uno/extension/GameStorage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/uno/extension/GameStorage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/uno/extension/GameStorage.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/uno/extension/GameStorage.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/uno/UnoGameTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/uno/UnoGameTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -130,7 +107,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795678085806</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary=".">
+      <option name="closed" value="true" />
+      <created>1795700733976</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1795700733976</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

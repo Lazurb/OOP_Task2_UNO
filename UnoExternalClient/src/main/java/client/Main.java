@@ -1,93 +1,136 @@
 package client;
 
-import uno.effect.EffectRegistry;
 import uno.exception.InvalidMoveException;
+import uno.extension.GameStats;
 import uno.extension.GameStorage;
 import uno.model.Card;
 import uno.model.CardColor;
-import uno.model.CardValue;
 import uno.model.GameContext;
 import uno.view.ConsoleView;
 
-import java.io.IOException;
-import java.nio.file.Path;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
 
-        System.out.println("ЗАПУСК МОДЕЛИРОВАНИЯ ПАРТИИ UNO");
+        System.out.println("=== Добро пожаловать в UNO ===");
+        System.out.println("1 — Играть самому против ботов");
+        System.out.println("2 — Боты играют друг с другом");
+        int mode = readIntInRange(scanner, "Выберите режим (1 или 2): ", 1, 2);
 
+        int playersCount = readIntInRange(scanner, "Введите количество игроков (от 2 до 10): ", 2, 10);
 
-        long seed = resolveSeed(args);
-        int playersCount = (args.length > 1) ? Integer.parseInt(args[1]) : 3;
-
-        System.out.println("Параметры партии -> Игроков: " + playersCount + " | Seed: " + seed);
-
-        GameContext game = new GameContext(playersCount, seed);
+        GameContext context = new GameContext(playersCount, System.currentTimeMillis());
         ConsoleView view = new ConsoleView();
 
-        game.startNewGame();
-        view.renderEvents(game);
+        context.startNewGame();
+        view.renderEvents(context);
 
-        try {
-            Card fakeCard = new Card(CardColor.RED, CardValue.NINE, "NORMAL", EffectRegistry.get("NORMAL"));
-            game.playCard(2, fakeCard, null, false);
-        } catch (InvalidMoveException e) {
-            System.out.println("[КЛИЕНТ] Библиотека корректно заблокировала недопустимый ход: " + e.getMessage());
+        while (!context.isGameOver()) {
+            if (mode == 1 && context.getCurrentPlayerIndex() == 0) {
+                handleHumanTurn(context, view, scanner);
+            } else {
+                context.makeBotTurn();
+            }
+            view.renderEvents(context);
         }
 
-        int step = 1;
-        while (!game.isGameOver() && step <= 300) {
-            System.out.println("\n--- Ход #" + step + " ---");
-            view.renderState(game);
+        // Вывод итогов и сохранение статистики
+        GameStats stats = context.getStats();
+        System.out.println("\n=== ИГРА ОКОНЧЕНА ===");
+        System.out.println("Победитель: Игрок " + stats.getWinnerIndex());
+        System.out.println("Очки победителя: " + stats.getWinnerScore());
+        System.out.println("Всего сыграно карт: " + stats.getTotalCardsPlayed());
 
-            game.makeBotTurn();
-            view.renderEvents(game);
+        GameStorage.saveGameStats(stats);
+    }
 
-            step++;
-        }
+    private static void handleHumanTurn(GameContext context, ConsoleView view, Scanner scanner) {
+        while (!context.isGameOver() && context.getCurrentPlayerIndex() == 0) {
+            System.out.println("\n--- ВАШ ХОД (Игрок 0) ---");
+            view.renderState(context);
 
-        System.out.println(" ПАРТИЯ ЗАВЕРШЕНА");
-        if (game.isGameOver()) {
-            System.out.println("Победитель: Игрок " + game.getWinnerIndex());
-            System.out.println("Набрано очков: " + game.getStats().getWinnerScore());
-        }
-        System.out.println("Всего сыграно карт: " + game.getStats().getTotalCardsPlayed());
-        System.out.println("Распределение сыгранных цветов: " + game.getStats().getColorFrequency());
+            List<Card> cards = context.getHands().get(0).getCards();
+            System.out.println("Ваши карты:");
+            for (int i = 0; i < cards.size(); i++) {
+                Card card = cards.get(i);
+                String mark = context.isValidMove(card) ? " [можно сыграть]" : "";
+                System.out.println("  " + i + ": " + card + mark);
+            }
 
-        try {
-            Path saveFile = Path.of("external_uno_save.json");
-            GameStorage.saveToFile(game, saveFile);
-            GameContext restored = GameStorage.loadFromFile(saveFile);
-            System.out.println("Партия сохранена в файл: " + saveFile.toAbsolutePath());
-            System.out.println("Проверка загрузки из JSON -> победитель: Игрок " + restored.getWinnerIndex());
-        } catch (IOException e) {
-            System.err.println("Ошибка сохранения JSON: " + e.getMessage());
+            System.out.println("Действия:");
+            System.out.println("  Введите номер карты (0.." + (cards.size() - 1) + "), чтобы сходить");
+            System.out.println("  -1 — Взять карту / Принять штраф");
+            if (context.getPendingPenaltyDraw() >= 4) {
+                System.out.println("  -2 — Оспорить Wild Draw Four (+4)");
+            }
+
+            int choice = readInt(scanner, "Ваш выбор: ");
+
+            try {
+                if (choice == -1) {
+                    context.drawCardOrAcceptPenalty(0);
+                    return;
+                } else if (choice == -2) {
+                    context.challengeWildDrawFour(0);
+                    return;
+                } else if (choice >= 0 && choice < cards.size()) {
+                    Card chosenCard = cards.get(choice);
+                    CardColor chosenColor = null;
+
+                    if (chosenCard.getColor() == CardColor.WILD) {
+                        chosenColor = askWildColor(scanner);
+                    }
+
+                    boolean saidUno = false;
+                    if (cards.size() == 2) {
+                        System.out.print("У вас останется 1 карта! Крикнуть «УНО!»? (1 — Да, 0 — Нет): ");
+                        saidUno = readIntInRange(scanner, "", 0, 1) == 1;
+                    }
+
+                    context.playCard(0, chosenCard, chosenColor, saidUno);
+                    return;
+                } else {
+                    System.out.println("Неверный номер. Попробуйте снова.");
+                }
+            } catch (InvalidMoveException e) {
+                System.out.println("[ОШИБКА ХОДА] " + e.getMessage());
+            }
         }
     }
 
-    private static long resolveSeed(String[] args) {
-        if (args.length > 0) {
+    private static CardColor askWildColor(Scanner scanner) {
+        System.out.println("Выберите цвет: 1 — RED, 2 — YELLOW, 3 — GREEN, 4 — BLUE");
+        int c = readIntInRange(scanner, "Номер цвета: ", 1, 4);
+        return switch (c) {
+            case 1 -> CardColor.RED;
+            case 2 -> CardColor.YELLOW;
+            case 3 -> CardColor.GREEN;
+            default -> CardColor.BLUE;
+        };
+    }
+
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            if (!prompt.isEmpty()) System.out.print(prompt);
+            String line = scanner.nextLine().trim();
             try {
-                return Long.parseLong(args[0].trim());
+                return Integer.parseInt(line);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Переданный аргумент seed должен быть целым числом (long), получено: " + args[0]);
+                System.out.println("Пожалуйста, введите целое число.");
             }
         }
+    }
 
-        Scanner scanner = new Scanner(System.in);
+    private static int readIntInRange(Scanner scanner, String prompt, int min, int max) {
         while (true) {
-            System.out.print("Введите зерно (seed) для запуска партии (целое число): ");
-            if (!scanner.hasNextLine()) {
-                throw new IllegalStateException("Ввод закрыт. Для запуска программы необходимо задать seed.");
+            int val = readInt(scanner, prompt);
+            if (val >= min && val <= max) {
+                return val;
             }
-            String input = scanner.nextLine().trim();
-            try {
-                return Long.parseLong(input);
-            } catch (NumberFormatException e) {
-                System.out.println("Ошибка: '" + input + "' не является целым числом. Попробуйте снова.");
-            }
+            System.out.println("Введите число от " + min + " до " + max + ".");
         }
     }
 }
