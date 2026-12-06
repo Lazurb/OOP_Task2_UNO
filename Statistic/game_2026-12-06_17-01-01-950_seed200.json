@@ -1,0 +1,655 @@
+{
+  "seed": 200,
+  "deck": {
+    "cards": [
+      {
+        "color": "GREEN",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "ZERO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "BLUE",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "ZERO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "GREEN",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "BLUE",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "GREEN",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "YELLOW",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "YELLOW",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "BLUE",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "BLUE",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "BLUE",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "YELLOW",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "RED",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "GREEN",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "BLUE",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "YELLOW",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "GREEN",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "GREEN",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "BLUE",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SEVEN",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "ZERO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "RED",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "RED",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD",
+        "effectKey": "Изменить цвет"
+      },
+      {
+        "color": "RED",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "RED",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "THREE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "RED",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "DRAW_TWO",
+        "effectKey": "Взять две"
+      },
+      {
+        "color": "YELLOW",
+        "value": "EIGHT",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      },
+      {
+        "color": "BLUE",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "ONE",
+        "effectKey": "Стандартная"
+      }
+    ]
+  },
+  "discardPile": {
+    "pile": [
+      {
+        "color": "GREEN",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "NINE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "ZERO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "GREEN",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "WILD",
+        "value": "WILD_DRAW_FOUR",
+        "effectKey": "Изменить цвет + взять 4"
+      },
+      {
+        "color": "GREEN",
+        "value": "FIVE",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "GREEN",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "FOUR",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "REVERSE",
+        "effectKey": "Изменить порядок ходов"
+      },
+      {
+        "color": "YELLOW",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "TWO",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "BLUE",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "YELLOW",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SIX",
+        "effectKey": "Стандартная"
+      },
+      {
+        "color": "RED",
+        "value": "SKIP",
+        "effectKey": "Пропуск хода"
+      }
+    ]
+  },
+  "hands": [
+    {
+      "cards": [
+        {
+          "color": "RED",
+          "value": "NINE",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "RED",
+          "value": "REVERSE",
+          "effectKey": "Изменить порядок ходов"
+        }
+      ]
+    },
+    {
+      "cards": []
+    }
+  ],
+  "stats": {
+    "playedCardsByPlayer": {
+      "0": [
+        {
+          "color": "GREEN",
+          "value": "NINE",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "GREEN",
+          "value": "REVERSE",
+          "effectKey": "Изменить порядок ходов"
+        },
+        {
+          "color": "GREEN",
+          "value": "FIVE",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "YELLOW",
+          "value": "REVERSE",
+          "effectKey": "Изменить порядок ходов"
+        },
+        {
+          "color": "BLUE",
+          "value": "TWO",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "BLUE",
+          "value": "SIX",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "RED",
+          "value": "SIX",
+          "effectKey": "Стандартная"
+        }
+      ],
+      "1": [
+        {
+          "color": "GREEN",
+          "value": "ZERO",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "GREEN",
+          "value": "FIVE",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "WILD",
+          "value": "WILD_DRAW_FOUR",
+          "effectKey": "Изменить цвет + взять 4"
+        },
+        {
+          "color": "GREEN",
+          "value": "FOUR",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "YELLOW",
+          "value": "FOUR",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "YELLOW",
+          "value": "TWO",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "YELLOW",
+          "value": "SIX",
+          "effectKey": "Стандартная"
+        },
+        {
+          "color": "RED",
+          "value": "SKIP",
+          "effectKey": "Пропуск хода"
+        }
+      ]
+    },
+    "winnerIndex": 1,
+    "winnerScore": 29
+  },
+  "currentPlayerIndex": 1,
+  "direction": "По_часовой",
+  "currentColor": "RED",
+  "gameOver": true,
+  "winnerIndex": 1,
+  "pendingPenaltyDraw": 0,
+  "challengeableState": false,
+  "colorBeforeWild": "RED",
+  "lastPlayerWhoPlayedWild": 1,
+  "eventLog": []
+}
