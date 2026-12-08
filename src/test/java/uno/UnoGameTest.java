@@ -384,7 +384,7 @@ public class UnoGameTest {
     public void test20_CounterClockwiseWrapAround() {
         System.out.println("\n[ТЕСТ 20] Циклический переход индексов против часовой стрелки");
         GameContext game = new GameContext(3, 210);
-        game.reverseDirection(); // COUNTER_CLOCKWISE
+        game.reverseDirection();
 
         assertEquals(0, game.getCurrentPlayerIndex());
         game.advanceTurn();
