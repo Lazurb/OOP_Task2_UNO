@@ -1,13 +1,15 @@
 package uno.model;
 
 public enum GameDirection {
-    По_часовой(1),
-    Против_часовой(-1);
+    CLOCKWISE(1, "По часовой стрелке"),
+    COUNTER_CLOCKWISE(-1, "Против часовой стрелки");
 
     private final int step;
+    private final String displayName;
 
-    GameDirection(int step) {
+    GameDirection(int step, String displayName) {
         this.step = step;
+        this.displayName = displayName;
     }
 
     public int getStep() {
@@ -15,6 +17,11 @@ public enum GameDirection {
     }
 
     public GameDirection reverse() {
-        return this == По_часовой ? Против_часовой : По_часовой;
+        return this == CLOCKWISE ? COUNTER_CLOCKWISE : CLOCKWISE;
+    }
+
+    @Override
+    public String toString() {
+        return displayName;
     }
 }

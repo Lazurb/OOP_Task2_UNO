@@ -27,20 +27,16 @@ public class PlayerHand {
     public boolean isEmpty() {
         return cards.isEmpty();
     }
+
     public void sortHand() {
         cards.sort(Comparator.comparing(Card::getColor)
                 .thenComparing(Card::getValue));
     }
+
     public List<Card> getValidCards(Predicate<Card> moveValidator) {
         return cards.stream()
                 .filter(moveValidator)
                 .toList();
-    }
-
-    public int calculatePoints() {
-        return cards.stream()
-                .mapToInt(card -> card.getValue().getScore())
-                .sum();
     }
 
     public boolean hasColor(CardColor color) {

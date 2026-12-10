@@ -20,7 +20,6 @@ public class GameContext {
     private boolean gameOver;
     private Integer winnerIndex;
 
-    // ЭТАП 3: Поля для накопления штрафов и оспаривания Wild Draw Four
     private int pendingPenaltyDraw = 0;
     private boolean challengeableState = false;
     private CardColor colorBeforeWild = null;
@@ -38,7 +37,7 @@ public class GameContext {
         this.discardPile = new DiscardPile();
         this.hands = new ArrayList<>(playersCount);
         this.stats = new GameStats();
-        this.direction = GameDirection.По_часовой;
+        this.direction = GameDirection.CLOCKWISE;
         this.currentPlayerIndex = 0;
 
         for (int i = 0; i < playersCount; i++) {
@@ -94,7 +93,6 @@ public class GameContext {
             throw new InvalidMoveException("Недопустимый ход картой " + card + " поверх " + discardPile.top() + " (активный цвет: " + currentColor + ")");
         }
 
-        // Сбрасываем флаг оспаривания предыдущего хода
         this.challengeableState = false;
         this.colorBeforeWild = this.currentColor;
         this.lastPlayerWhoPlayedWild = playerIndex;
@@ -114,7 +112,6 @@ public class GameContext {
 
         recordEvent("Игрок " + playerIndex + " сыграл " + card);
 
-        // Проверка правила «Уно!» (если осталась 1 карта, но игрок промолчал -> штраф 2 карты)
         if (hand.size() == 1) {
             if (saidUno) {
                 recordEvent("Игрок " + playerIndex + " крикнул «УНО!»");
@@ -124,13 +121,11 @@ public class GameContext {
             }
         }
 
-        // Проверка победы
         if (hand.isEmpty()) {
             this.gameOver = true;
             this.winnerIndex = playerIndex;
-            int totalScore = calculateWinnerPoints(playerIndex);
-            stats.recordWinner(playerIndex, totalScore);
-            recordEvent("Игрок " + playerIndex + " ПОБЕДИЛ! Заработано очков: " + totalScore);
+            stats.recordWinner(playerIndex);
+            recordEvent("Игрок " + playerIndex + " ПОБЕДИЛ!");
             return;
         }
 
@@ -175,7 +170,7 @@ public class GameContext {
             pendingPenaltyDraw = 0;
             return true;
         } else {
-            int increasedPenalty = pendingPenaltyDraw + 2; // По правилам Уно: 4 + 2 = 6 карт
+            int increasedPenalty = pendingPenaltyDraw + 2;
             recordEvent("Оспаривание ПРОВАЛЕНО! У игрока " + lastPlayerWhoPlayedWild +
                     " действительно не было цвета " + colorBeforeWild +
                     ". Игрок " + challengerIndex + " берет " + increasedPenalty + " карт и пропускает ход!");
@@ -220,16 +215,9 @@ public class GameContext {
                 CardColor[] colors = {CardColor.RED, CardColor.YELLOW, CardColor.GREEN, CardColor.BLUE};
                 wildColor = colors[random.nextInt(colors.length)];
             }
-            boolean sayUno = (hand.size() == 2); // Бот всегда честно кричит Уно
+            boolean sayUno = (hand.size() == 2);
             playCard(botIdx, chosenCard, wildColor, sayUno);
         }
-    }
-
-    private int calculateWinnerPoints(int winnerIdx) {
-        return hands.stream()
-                .filter(h -> h != hands.get(winnerIdx))
-                .mapToInt(PlayerHand::calculatePoints)
-                .sum();
     }
 
     private void validateTurnAndState(int playerIndex) {
@@ -268,7 +256,6 @@ public class GameContext {
         return copy;
     }
 
-    // Геттеры для View и Тестов
     public int getCurrentPlayerIndex() { return currentPlayerIndex; }
     public int getPlayersCount() { return hands.size(); }
     public GameDirection getDirection() { return direction; }

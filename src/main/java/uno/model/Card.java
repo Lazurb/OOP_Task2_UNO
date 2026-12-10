@@ -7,7 +7,7 @@ import java.util.Objects;
 public class Card {
     private CardColor color;
     private CardValue value;
-    private String effectKey; // Храним ключ для сериализации в JSON
+    private String effectKey;
     private transient CardEffect effect;
 
     public Card(CardColor color, CardValue value, String effectKey, CardEffect effect) {

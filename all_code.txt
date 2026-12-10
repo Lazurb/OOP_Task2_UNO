@@ -1,0 +1,1854 @@
+﻿=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\CardEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+@FunctionalInterface
+public interface CardEffect {
+    void apply(GameContext context);
+
+    default boolean canStackOn(CardEffect otherPendingEffect) {
+        return false;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\DrawTwoEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class DrawTwoEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        context.addPendingPenalty(2);
+        context.recordEvent("Накоплен штраф: +" + context.getPendingPenaltyDraw() + " карт.");
+    }
+
+    @Override
+    public boolean canStackOn(CardEffect other) {
+        return other instanceof DrawTwoEffect;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\EffectRegistry.java ===
+package uno.effect;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class EffectRegistry {
+    private static final Map<String, CardEffect> EFFECTS = new HashMap<>();
+
+    static {
+        EFFECTS.put("NORMAL", new NormalEffect());
+        EFFECTS.put("SKIP", new SkipEffect());
+        EFFECTS.put("REVERSE", new ReverseEffect());
+        EFFECTS.put("DRAW_TWO", new DrawTwoEffect());
+        EFFECTS.put("WILD", new WildEffect());
+        EFFECTS.put("WILD_DRAW_FOUR", new WildDrawFourEffect());
+    }
+
+    public static CardEffect get(String key) {
+        return EFFECTS.getOrDefault(key, EFFECTS.get("NORMAL"));
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\NormalEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class NormalEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        context. recordEvent("Обычный ход.");
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\ReverseEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class ReverseEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        if (context.getPlayersCount() == 2) {
+            context.advanceTurn();
+            context.recordEvent("Направление изменено (для 2 игроков работает как пропуск хода).");
+        } else {
+            context.reverseDirection();
+            context.recordEvent("Направление игры изменено на " + context.getDirection());
+        }
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\SkipEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class SkipEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        context.advanceTurn();
+        context.recordEvent("Игрок " + context.getCurrentPlayerIndex() + " пропускает ход!");
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\WildDrawFourEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class WildDrawFourEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        context.addPendingPenalty(4);
+        context.setChallengeableState(true);
+        context.recordEvent("Цвет изменён" + context.getCurrentColor() +
+                " и штраф +4! Следующий игрок может оспорить ход.");
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\effect\WildEffect.java ===
+package uno.effect;
+
+import uno.model.GameContext;
+
+public class WildEffect implements CardEffect {
+    @Override
+    public void apply(GameContext context) {
+        context.recordEvent("Карта джокер назначила новый цвет: " + context.getCurrentColor());
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\exception\InvalidMoveException.java ===
+package uno.exception;
+
+public class InvalidMoveException extends RuntimeException {
+    public InvalidMoveException(String message) {
+        super(message);
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\extension\GameStats.java ===
+package uno.extension;
+
+import uno.model.Card;
+import uno.model.CardColor;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class GameStats {
+    private Map<Integer, List<Card>> playedCardsByPlayer = new HashMap<>();
+    private Integer winnerIndex;
+
+    public void recordCardPlayed(int playerIndex, Card card) {
+        playedCardsByPlayer.computeIfAbsent(playerIndex, k -> new ArrayList<>()).add(card);
+    }
+
+    public void recordWinner(int winnerIndex) {
+        this.winnerIndex = winnerIndex;
+    }
+
+    public int getTotalCardsPlayed() {
+        return playedCardsByPlayer.values().stream()
+                .mapToInt(List::size)
+                .sum();
+    }
+
+    public Map<CardColor, Long> getColorFrequency() {
+        return playedCardsByPlayer.values().stream()
+                .flatMap(List::stream)
+                .collect(Collectors.groupingBy(Card::getColor, Collectors.counting()));
+    }
+
+    public Integer getWinnerIndex() {
+        return winnerIndex;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\extension\GameStorage.java ===
+package uno.extension;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import uno.model.GameContext;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class GameStorage {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final String STATISTIC_DIR = "Statistic";
+    private static final DateTimeFormatter FILE_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
+    public static String toJson(GameContext context) {
+        return GSON.toJson(context);
+    }
+
+    public static GameContext fromJson(String json) {
+        return GSON.fromJson(json, GameContext.class);
+    }
+
+    public static void saveToFile(GameContext context, Path path) throws IOException {
+        Files.writeString(path, toJson(context), StandardCharsets.UTF_8);
+    }
+
+    public static GameContext loadFromFile(Path path) throws IOException {
+        String json = Files.readString(path, StandardCharsets.UTF_8);
+        return fromJson(json);
+    }
+
+    public static Path saveGameStats(GameStats stats) throws IOException {
+        Path dirPath = Paths.get(STATISTIC_DIR);
+        if (!Files.exists(dirPath)) {
+            Files.createDirectories(dirPath);
+        }
+
+        String timestamp = LocalDateTime.now().format(FILE_DATE_FORMAT);
+        Path filePath = dirPath.resolve("game_" + timestamp + ".json");
+
+        Files.writeString(filePath, GSON.toJson(stats), StandardCharsets.UTF_8);
+        return filePath;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\Card.java ===
+package uno.model;
+
+import uno.effect.CardEffect;
+import uno.effect.EffectRegistry;
+import java.util.Objects;
+
+public class Card {
+    private CardColor color;
+    private CardValue value;
+    private String effectKey;
+    private transient CardEffect effect;
+
+    public Card(CardColor color, CardValue value, String effectKey, CardEffect effect) {
+        this.color = color;
+        this.value = value;
+        this.effectKey = effectKey;
+        this.effect = effect;
+    }
+
+    public CardColor getColor() { return color; }
+    public CardValue getValue() { return value; }
+    public String getEffectKey() { return effectKey; }
+
+    public CardEffect getEffect() {
+        if (effect == null) {
+            effect = EffectRegistry.get(effectKey);
+        }
+        return effect;
+    }
+
+    public void applyEffect(GameContext context) {
+        getEffect().apply(context);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Card card)) return false;
+        return color == card.color && value == card.value;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(color, value);
+    }
+
+    @Override
+    public String toString() {
+        return color + "_" + value;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\CardColor.java ===
+package uno.model;
+
+public enum CardColor {
+    RED, YELLOW, GREEN, BLUE, WILD
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\CardValue.java ===
+package uno.model;
+
+public enum CardValue {
+    ZERO, ONE, TWO, THREE, FOUR,
+    FIVE, SIX, SEVEN, EIGHT, NINE,
+    SKIP, REVERSE, DRAW_TWO,
+    WILD, WILD_DRAW_FOUR
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\Deck.java ===
+package uno.model;
+
+import uno.effect.EffectRegistry;
+import java.util.*;
+
+public class Deck {
+    private Deque<Card> cards = new ArrayDeque<>();
+
+    public Deck() {}
+
+    public void initializeStandardUnoDeck() {
+        cards.clear();
+        for (CardColor color : new CardColor[]{CardColor.RED, CardColor.YELLOW, CardColor.GREEN, CardColor.BLUE}) {
+            cards.push(createCard(color, CardValue.ZERO, "Стандартная"));
+            for (int i = 0; i < 2; i++) {
+                cards.push(createCard(color, CardValue.ONE, "Стандартная"));
+                cards.push(createCard(color, CardValue.TWO, "Стандартная"));
+                cards.push(createCard(color, CardValue.THREE, "Стандартная"));
+                cards.push(createCard(color, CardValue.FOUR, "Стандартная"));
+                cards.push(createCard(color, CardValue.FIVE, "Стандартная"));
+                cards.push(createCard(color, CardValue.SIX, "Стандартная"));
+                cards.push(createCard(color, CardValue.SEVEN, "Стандартная"));
+                cards.push(createCard(color, CardValue.EIGHT, "Стандартная"));
+                cards.push(createCard(color, CardValue.NINE, "Стандартная"));
+                cards.push(createCard(color, CardValue.SKIP, "Пропуск хода"));
+                cards.push(createCard(color, CardValue.REVERSE, "Изменить порядок ходов"));
+                cards.push(createCard(color, CardValue.DRAW_TWO, "Взять две"));
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            cards.push(createCard(CardColor.WILD, CardValue.WILD, "Изменить цвет"));
+            cards.push(createCard(CardColor.WILD, CardValue.WILD_DRAW_FOUR, "Изменить цвет + взять 4"));
+        }
+    }
+
+    private Card createCard(CardColor color, CardValue value, String effectKey) {
+        return new Card(color, value, effectKey, EffectRegistry.get(effectKey));
+    }
+    public void shuffle(Random random) {
+        List<Card> tempList = new ArrayList<>(cards);
+        Collections.shuffle(tempList, random);
+        cards.clear();
+        tempList.forEach(cards::push);
+    }
+
+    public Card draw() {
+        return cards.pollFirst();
+    }
+
+    public void addCards(Collection<Card> newCards) {
+        cards.addAll(newCards);
+    }
+
+    public boolean isEmpty() {
+        return cards.isEmpty();
+    }
+
+    public int size() {
+        return cards.size();
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\DiscardPile.java ===
+package uno.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DiscardPile {
+    private List<Card> pile = new ArrayList<>();
+
+    public void add(Card card) {
+        pile.add(card);
+    }
+
+    public Card top() {
+        if (pile.isEmpty()) return null;
+        return pile.get(pile.size() - 1);
+    }
+
+    public List<Card> takeAllExceptTop() {
+        if (pile.size() <= 1) {
+            return new ArrayList<>();
+        }
+        Card topCard = top();
+        List<Card> recycled = new ArrayList<>(pile.subList(0, pile.size() - 1));
+        pile.clear();
+        pile.add(topCard);
+        return recycled;
+    }
+
+    public int size() {
+        return pile.size();
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\GameContext.java ===
+package uno.model;
+
+import uno.exception.InvalidMoveException;
+import uno.extension.GameStats;
+
+import java.util.*;
+
+public class GameContext {
+    private long seed;
+    private transient Random random;
+
+    private Deck deck;
+    private DiscardPile discardPile;
+    private List<PlayerHand> hands;
+    private GameStats stats;
+
+    private int currentPlayerIndex;
+    private GameDirection direction;
+    private CardColor currentColor;
+    private boolean gameOver;
+    private Integer winnerIndex;
+
+    private int pendingPenaltyDraw = 0;
+    private boolean challengeableState = false;
+    private CardColor colorBeforeWild = null;
+    private int lastPlayerWhoPlayedWild = -1;
+
+    private List<String> eventLog = new ArrayList<>();
+
+    public GameContext(int playersCount, long seed) {
+        if (playersCount < 2 || playersCount > 10) {
+            throw new IllegalArgumentException("Количество игроков должно быть от 2 до 10");
+        }
+        this.seed = seed;
+        this.random = new Random(seed);
+        this.deck = new Deck();
+        this.discardPile = new DiscardPile();
+        this.hands = new ArrayList<>(playersCount);
+        this.stats = new GameStats();
+        this.direction = GameDirection.CLOCKWISE;
+        this.currentPlayerIndex = 0;
+
+        for (int i = 0; i < playersCount; i++) {
+            hands.add(new PlayerHand());
+        }
+    }
+
+    public void restoreRandomAfterDeserialization() {
+        this.random = new Random(this.seed);
+    }
+
+    public void startNewGame() {
+        deck.initializeStandardUnoDeck();
+        deck.shuffle(random);
+
+        for (int i = 0; i < hands.size(); i++) {
+            for (int c = 0; c < 7; c++) {
+                hands.get(i).addCard(drawSingleCardFromDeck());
+            }
+            hands.get(i).sortHand();
+        }
+
+        Card firstCard = drawSingleCardFromDeck();
+        while (firstCard.getColor() == CardColor.WILD) {
+            deck.addCards(List.of(firstCard));
+            deck.shuffle(random);
+            firstCard = drawSingleCardFromDeck();
+        }
+        discardPile.add(firstCard);
+        currentColor = firstCard.getColor();
+        recordEvent("Игра началась! Первая карта: " + firstCard);
+    }
+
+    public boolean isValidMove(Card card) {
+        Card topCard = discardPile.top();
+        if (pendingPenaltyDraw > 0) {
+            return card.getEffect().canStackOn(topCard.getEffect());
+        }
+        if (card.getColor() == CardColor.WILD) {
+            return true;
+        }
+        return card.getColor() == currentColor || card.getValue() == topCard.getValue();
+    }
+
+    public void playCard(int playerIndex, Card card, CardColor chosenWildColor, boolean saidUno) {
+        validateTurnAndState(playerIndex);
+
+        PlayerHand hand = hands.get(playerIndex);
+        if (!hand.getCards().contains(card)) {
+            throw new InvalidMoveException("У игрока " + playerIndex + " нет карты " + card);
+        }
+        if (!isValidMove(card)) {
+            throw new InvalidMoveException("Недопустимый ход картой " + card + " поверх " + discardPile.top() + " (активный цвет: " + currentColor + ")");
+        }
+
+        this.challengeableState = false;
+        this.colorBeforeWild = this.currentColor;
+        this.lastPlayerWhoPlayedWild = playerIndex;
+
+        hand.removeCard(card);
+        discardPile.add(card);
+        stats.recordCardPlayed(playerIndex, card);
+
+        if (card.getColor() == CardColor.WILD) {
+            if (chosenWildColor == null || chosenWildColor == CardColor.WILD) {
+                throw new InvalidMoveException("Для дикой карты необходимо заказать цвет (RED, YELLOW, GREEN, BLUE)");
+            }
+            this.currentColor = chosenWildColor;
+        } else {
+            this.currentColor = card.getColor();
+        }
+
+        recordEvent("Игрок " + playerIndex + " сыграл " + card);
+
+        if (hand.size() == 1) {
+            if (saidUno) {
+                recordEvent("Игрок " + playerIndex + " крикнул «УНО!»");
+            } else {
+                recordEvent("Игрок " + playerIndex + " забыл крикнуть «УНО!» и получает 2 штрафные карты!");
+                drawCardsForPlayer(playerIndex, 2);
+            }
+        }
+
+        if (hand.isEmpty()) {
+            this.gameOver = true;
+            this.winnerIndex = playerIndex;
+            stats.recordWinner(playerIndex);
+            recordEvent("Игрок " + playerIndex + " ПОБЕДИЛ!");
+            return;
+        }
+
+        card.applyEffect(this);
+
+        advanceTurn();
+    }
+
+    public void drawCardOrAcceptPenalty(int playerIndex) {
+        validateTurnAndState(playerIndex);
+        this.challengeableState = false;
+
+        if (pendingPenaltyDraw > 0) {
+            recordEvent("Игрок " + playerIndex + " принимает штраф и берет карт: " + pendingPenaltyDraw);
+            drawCardsForPlayer(playerIndex, pendingPenaltyDraw);
+            pendingPenaltyDraw = 0;
+            advanceTurn();
+            return;
+        }
+
+        Card drawn = drawSingleCardFromDeck();
+        hands.get(playerIndex).addCard(drawn);
+        recordEvent("Игрок " + playerIndex + " берет карту из колоды.");
+        advanceTurn();
+    }
+
+    public boolean challengeWildDrawFour(int challengerIndex) {
+        validateTurnAndState(challengerIndex);
+        if (!challengeableState || pendingPenaltyDraw < 4) {
+            throw new InvalidMoveException("Сейчас нельзя оспорить ход!");
+        }
+
+        this.challengeableState = false;
+        PlayerHand guiltyHand = hands.get(lastPlayerWhoPlayedWild);
+
+        boolean wasBluffing = guiltyHand.hasColor(colorBeforeWild);
+
+        if (wasBluffing) {
+            recordEvent("Оспаривание УСПЕШНО! Игрок " + lastPlayerWhoPlayedWild +
+                    " сблефовал (имел цвет " + colorBeforeWild + ") и забирает штраф +4 себе!");
+            drawCardsForPlayer(lastPlayerWhoPlayedWild, pendingPenaltyDraw);
+            pendingPenaltyDraw = 0;
+            return true;
+        } else {
+            int increasedPenalty = pendingPenaltyDraw + 2;
+            recordEvent("Оспаривание ПРОВАЛЕНО! У игрока " + lastPlayerWhoPlayedWild +
+                    " действительно не было цвета " + colorBeforeWild +
+                    ". Игрок " + challengerIndex + " берет " + increasedPenalty + " карт и пропускает ход!");
+            drawCardsForPlayer(challengerIndex, increasedPenalty);
+            pendingPenaltyDraw = 0;
+            advanceTurn();
+            return false;
+        }
+    }
+
+    private Card drawSingleCardFromDeck() {
+        if (deck.isEmpty()) {
+            List<Card> recycled = discardPile.takeAllExceptTop();
+            if (recycled.isEmpty()) {
+                throw new IllegalStateException("В игре закончились абсолютно все карты (и в колоде, и в сбросе)!");
+            }
+            deck.addCards(recycled);
+            deck.shuffle(random);
+            recordEvent("Колода закончилась. Сброс перетасован в новую колоду (" + deck.size() + " карт).");
+        }
+        return deck.draw();
+    }
+
+    public void drawCardsForPlayer(int playerIndex, int count) {
+        for (int i = 0; i < count; i++) {
+            hands.get(playerIndex).addCard(drawSingleCardFromDeck());
+        }
+    }
+
+    public void makeBotTurn() {
+        if (gameOver) return;
+        int botIdx = currentPlayerIndex;
+        PlayerHand hand = hands.get(botIdx);
+
+        List<Card> validCards = hand.getValidCards(this::isValidMove);
+        if (validCards.isEmpty()) {
+            drawCardOrAcceptPenalty(botIdx);
+        } else {
+            Card chosenCard = validCards.get(random.nextInt(validCards.size()));
+            CardColor wildColor = null;
+            if (chosenCard.getColor() == CardColor.WILD) {
+                CardColor[] colors = {CardColor.RED, CardColor.YELLOW, CardColor.GREEN, CardColor.BLUE};
+                wildColor = colors[random.nextInt(colors.length)];
+            }
+            boolean sayUno = (hand.size() == 2);
+            playCard(botIdx, chosenCard, wildColor, sayUno);
+        }
+    }
+
+    private void validateTurnAndState(int playerIndex) {
+        if (gameOver) {
+            throw new InvalidMoveException("Игра уже окончена!");
+        }
+        if (playerIndex != currentPlayerIndex) {
+            throw new InvalidMoveException("Сейчас ход игрока " + currentPlayerIndex + ", а не " + playerIndex);
+        }
+    }
+
+    public void advanceTurn() {
+        int n = hands.size();
+        currentPlayerIndex = ((currentPlayerIndex + direction.getStep()) % n + n) % n;
+    }
+
+    public void reverseDirection() {
+        this.direction = this.direction.reverse();
+    }
+
+    public void addPendingPenalty(int amount) {
+        this.pendingPenaltyDraw += amount;
+    }
+
+    public void setChallengeableState(boolean state) {
+        this.challengeableState = state;
+    }
+
+    public void recordEvent(String event) {
+        eventLog.add(event);
+    }
+
+    public List<String> consumeEvents() {
+        List<String> copy = new ArrayList<>(eventLog);
+        eventLog.clear();
+        return copy;
+    }
+
+    public int getCurrentPlayerIndex() { return currentPlayerIndex; }
+    public int getPlayersCount() { return hands.size(); }
+    public GameDirection getDirection() { return direction; }
+    public CardColor getCurrentColor() { return currentColor; }
+    public int getPendingPenaltyDraw() { return pendingPenaltyDraw; }
+    public boolean isGameOver() { return gameOver; }
+    public Integer getWinnerIndex() { return winnerIndex; }
+    public List<PlayerHand> getHands() { return hands; }
+    public Deck getDeck() { return deck; }
+    public DiscardPile getDiscardPile() { return discardPile; }
+    public GameStats getStats() { return stats; }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\GameDirection.java ===
+package uno.model;
+
+public enum GameDirection {
+    CLOCKWISE(1, "По часовой стрелке"),
+    COUNTER_CLOCKWISE(-1, "Против часовой стрелки");
+
+    private final int step;
+    private final String displayName;
+
+    GameDirection(int step, String displayName) {
+        this.step = step;
+        this.displayName = displayName;
+    }
+
+    public int getStep() {
+        return step;
+    }
+
+    public GameDirection reverse() {
+        return this == CLOCKWISE ? COUNTER_CLOCKWISE : CLOCKWISE;
+    }
+
+    @Override
+    public String toString() {
+        return displayName;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\model\PlayerHand.java ===
+package uno.model;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Predicate;
+
+public class PlayerHand {
+    private List<Card> cards = new ArrayList<>();
+
+    public void addCard(Card card) {
+        cards.add(card);
+    }
+
+    public boolean removeCard(Card card) {
+        return cards.remove(card);
+    }
+
+    public List<Card> getCards() {
+        return cards;
+    }
+
+    public int size() {
+        return cards.size();
+    }
+
+    public boolean isEmpty() {
+        return cards.isEmpty();
+    }
+
+    // Сортировка руки по цвету и номиналу
+    public void sortHand() {
+        cards.sort(Comparator.comparing(Card::getColor)
+                .thenComparing(Card::getValue));
+    }
+
+    // Фильтрация допустимых ходов по предикату
+    public List<Card> getValidCards(Predicate<Card> moveValidator) {
+        return cards.stream()
+                .filter(moveValidator)
+                .toList();
+    }
+
+    public boolean hasColor(CardColor color) {
+        return cards.stream().anyMatch(c -> c.getColor() == color);
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\view\ConsoleView.java ===
+package uno.view;
+
+import uno.model.GameContext;
+
+public class ConsoleView {
+    public void renderEvents(GameContext context) {
+        for (String event : context.consumeEvents()) {
+            System.out.println("[СОБЫТИЕ] " + event);
+        }
+    }
+
+    public void renderState(GameContext context) {
+        System.out.println("Верхняя карта сброса: " + context.getDiscardPile().top() +
+                " | Активный цвет: " + context.getCurrentColor());
+        System.out.println("Ходит игрок: " + context.getCurrentPlayerIndex() +
+                " | Направление: " + context.getDirection());
+        if (context.getPendingPenaltyDraw() > 0) {
+            System.out.println("ВНИМАНИЕ! Накоплен штраф: +" + context.getPendingPenaltyDraw() + " карт!");
+        }
+        System.out.println("Карты на руке текущего игрока: " +
+                context.getHands().get(context.getCurrentPlayerIndex()).getCards());
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\main\java\uno\view\UnoGuiView.java ===
+package uno.view;
+
+import uno.exception.InvalidMoveException;
+import uno.extension.GameStorage;
+import uno.model.*;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import java.awt.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * Графическое представление (Swing GUI) в составе библиотеки uno.view.
+ * Запускается извне через публичный метод launch() или конструктор.
+ */
+public class UnoGuiView extends JFrame {
+
+    private static final int BOT_DELAY_MS = 400;
+
+    private final JComboBox<String> modeCombo = new JComboBox<>(new String[]{
+            "Человек (Игрок 0) против ботов",
+            "Боты против друг друга"
+    });
+    private final JSpinner playersSpinner = new JSpinner(new SpinnerNumberModel(3, 2, 6, 1));
+    private final JTextField seedField = new JTextField("2026", 10);
+    private final JButton startButton = new JButton("Новая игра");
+
+    private final JLabel topCardLabel = new JLabel("Верхняя карта: —", SwingConstants.CENTER);
+    private final JLabel activeColorLabel = new JLabel("Активный цвет: —", SwingConstants.CENTER);
+    private final JLabel turnInfoLabel = new JLabel("Ход: — | Направление: —", SwingConstants.CENTER);
+    private final JLabel penaltyLabel = new JLabel("Штраф: 0", SwingConstants.CENTER);
+    private final JLabel botsCardsLabel = new JLabel("Карты соперников: —", SwingConstants.CENTER);
+
+    private final JPanel playerCardsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+    private final JCheckBox sayUnoCheckBox = new JCheckBox("Крикнуть «УНО!» при ходе");
+    private final JButton drawButton = new JButton("Взять карту / Принять штраф");
+    private final JButton challengeButton = new JButton("Оспорить +4!");
+
+    private final JTextArea logArea = new JTextArea(12, 50);
+
+    private GameContext game;
+    private Timer botTimer;
+    private boolean humanMode;
+    private long currentSeed;
+    private boolean statsSavedForCurrentGame;
+
+    public UnoGuiView() {
+        this(2026L);
+    }
+
+    public UnoGuiView(long defaultSeed) {
+        super("UNO — Графический интерфейс библиотеки");
+        this.seedField.setText(String.valueOf(defaultSeed));
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(980, 680);
+        setLocationRelativeTo(null);
+
+        initLayout();
+        bindEvents();
+        setControlsEnabled(false);
+    }
+
+    public static void launch(long defaultSeed) {
+        SwingUtilities.invokeLater(() -> {
+            UnoGuiView view = new UnoGuiView(defaultSeed);
+            view.setVisible(true);
+        });
+    }
+
+    public static void launch() {
+        launch(2026L);
+    }
+
+    private void initLayout() {
+        JPanel root = new JPanel(new BorderLayout(10, 10));
+        root.setBorder(new EmptyBorder(10, 10, 10, 10));
+        setContentPane(root);
+
+        JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        topControlPanel.setBorder(new TitledBorder("Параметры партии"));
+        topControlPanel.add(new JLabel("Режим:"));
+        topControlPanel.add(modeCombo);
+        topControlPanel.add(new JLabel("Игроков:"));
+        topControlPanel.add(playersSpinner);
+        topControlPanel.add(new JLabel("Зерно (Seed):"));
+        topControlPanel.add(seedField);
+        topControlPanel.add(startButton);
+        root.add(topControlPanel, BorderLayout.NORTH);
+
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+
+        JPanel tablePanel = new JPanel(new GridLayout(3, 2, 10, 8));
+        tablePanel.setBorder(new TitledBorder("Состояние игрового стола"));
+
+        topCardLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        activeColorLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        activeColorLabel.setOpaque(true);
+        turnInfoLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        penaltyLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        penaltyLabel.setForeground(new Color(180, 30, 30));
+
+        tablePanel.add(topCardLabel);
+        tablePanel.add(activeColorLabel);
+        tablePanel.add(turnInfoLabel);
+        tablePanel.add(penaltyLabel);
+        tablePanel.add(botsCardsLabel);
+        tablePanel.add(new JLabel("Статистика сохраняется в ./Statistic/*.json", SwingConstants.CENTER));
+
+        centerPanel.add(tablePanel, BorderLayout.NORTH);
+
+        logArea.setEditable(false);
+        logArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        JScrollPane logScroll = new JScrollPane(logArea);
+        logScroll.setBorder(new TitledBorder("Ход партии (журнал событий)"));
+        centerPanel.add(logScroll, BorderLayout.CENTER);
+
+        root.add(centerPanel, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(8, 8));
+        bottomPanel.setBorder(new TitledBorder("Ваша рука (Игрок 0) и действия"));
+
+        JScrollPane cardsScroll = new JScrollPane(playerCardsPanel);
+        cardsScroll.setPreferredSize(new Dimension(920, 115));
+        bottomPanel.add(cardsScroll, BorderLayout.CENTER);
+
+        JPanel actionButtonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 5));
+        sayUnoCheckBox.setFont(new Font("SansSerif", Font.BOLD, 13));
+        challengeButton.setBackground(new Color(255, 220, 180));
+
+        actionButtonsPanel.add(sayUnoCheckBox);
+        actionButtonsPanel.add(challengeButton);
+        actionButtonsPanel.add(drawButton);
+        bottomPanel.add(actionButtonsPanel, BorderLayout.SOUTH);
+
+        root.add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private void bindEvents() {
+        startButton.addActionListener(e -> startNewGame());
+
+        drawButton.addActionListener(e -> {
+            if (game == null || game.isGameOver()) return;
+            try {
+                game.drawCardOrAcceptPenalty(0);
+                flushGameEvents();
+                updateUiState();
+                scheduleBotsIfNeeded();
+            } catch (InvalidMoveException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Недопустимый ход", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+
+        challengeButton.addActionListener(e -> {
+            if (game == null || game.isGameOver()) return;
+            try {
+                game.challengeWildDrawFour(0);
+                flushGameEvents();
+                updateUiState();
+                scheduleBotsIfNeeded();
+            } catch (InvalidMoveException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Оспаривание невозможно", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+    }
+
+    private void startNewGame() {
+        if (botTimer != null && botTimer.isRunning()) {
+            botTimer.stop();
+        }
+
+        long seed;
+        try {
+            seed = Long.parseLong(seedField.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Необходимо ввести целое число (long) в поле Seed!",
+                    "Ошибка ввода Seed", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int playersCount = (Integer) playersSpinner.getValue();
+        this.humanMode = (modeCombo.getSelectedIndex() == 0);
+        this.currentSeed = seed;
+        this.statsSavedForCurrentGame = false;
+        this.logArea.setText("");
+
+        game = new GameContext(playersCount, seed);
+        game.startNewGame();
+
+        appendLog("=== НОВАЯ ПАРТИЯ (Игроков: " + playersCount + ", Seed: " + seed +
+                ", Режим: " + (humanMode ? "Человек vs Боты" : "Только боты") + ") ===");
+        flushGameEvents();
+        updateUiState();
+        scheduleBotsIfNeeded();
+    }
+
+    private void scheduleBotsIfNeeded() {
+        if (game == null || game.isGameOver()) return;
+
+        boolean isBotTurn = !humanMode || game.getCurrentPlayerIndex() != 0;
+        if (!isBotTurn) return;
+
+        botTimer = new Timer(BOT_DELAY_MS, e -> {
+            if (game == null || game.isGameOver()) {
+                ((Timer) e.getSource()).stop();
+                return;
+            }
+
+            if (!humanMode || game.getCurrentPlayerIndex() != 0) {
+                game.makeBotTurn();
+                flushGameEvents();
+                updateUiState();
+            }
+
+            if (game.isGameOver() || (humanMode && game.getCurrentPlayerIndex() == 0)) {
+                ((Timer) e.getSource()).stop();
+            }
+        });
+        botTimer.setRepeats(true);
+        botTimer.start();
+    }
+
+    private void onHumanCardClicked(Card card) {
+        if (game == null || game.isGameOver() || game.getCurrentPlayerIndex() != 0) return;
+
+        CardColor chosenWildColor = null;
+        if (card.getColor() == CardColor.WILD) {
+            CardColor[] options = {CardColor.RED, CardColor.YELLOW, CardColor.GREEN, CardColor.BLUE};
+            chosenWildColor = (CardColor) JOptionPane.showInputDialog(
+                    this,
+                    "Выберите новый активный цвет:",
+                    "Дикая карта",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    options,
+                    CardColor.RED
+            );
+            if (chosenWildColor == null) return;
+        }
+
+        boolean saidUno = sayUnoCheckBox.isSelected();
+        try {
+            game.playCard(0, card, chosenWildColor, saidUno);
+            sayUnoCheckBox.setSelected(false);
+            flushGameEvents();
+            updateUiState();
+            scheduleBotsIfNeeded();
+        } catch (InvalidMoveException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Недопустимый ход", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void updateUiState() {
+        if (game == null) return;
+
+        Card top = game.getDiscardPile().top();
+        topCardLabel.setText("Верхняя карта сброса: " + (top != null ? top : "—"));
+
+        CardColor activeColor = game.getCurrentColor();
+        activeColorLabel.setText("Активный цвет: " + activeColor);
+        activeColorLabel.setBackground(toAwtColor(activeColor));
+        activeColorLabel.setForeground(activeColor == CardColor.YELLOW ? Color.BLACK : Color.WHITE);
+
+        turnInfoLabel.setText("Ходит игрок: " + game.getCurrentPlayerIndex() + " | Направление: " + game.getDirection());
+
+        int penalty = game.getPendingPenaltyDraw();
+        penaltyLabel.setText(penalty > 0
+                ? "ВНИМАНИЕ! Накопленный штраф: +" + penalty + " карт"
+                : "Накопленный штраф: 0");
+
+        StringBuilder sb = new StringBuilder("Карты на руках: ");
+        for (int i = 0; i < game.getPlayersCount(); i++) {
+            sb.append("Игрок ").append(i).append(" [").append(game.getHands().get(i).size()).append("]  ");
+        }
+        botsCardsLabel.setText(sb.toString());
+
+        playerCardsPanel.removeAll();
+        PlayerHand hand0 = game.getHands().get(0);
+        hand0.sortHand();
+
+        boolean humanTurn = humanMode && !game.isGameOver() && game.getCurrentPlayerIndex() == 0;
+        for (Card c : hand0.getCards()) {
+            JButton cardBtn = createCardButton(c, humanTurn && game.isValidMove(c));
+            cardBtn.addActionListener(e -> onHumanCardClicked(c));
+            playerCardsPanel.add(cardBtn);
+        }
+        playerCardsPanel.revalidate();
+        playerCardsPanel.repaint();
+
+        setControlsEnabled(humanTurn);
+        challengeButton.setEnabled(humanTurn && game.getPendingPenaltyDraw() >= 4);
+
+        if (game.isGameOver() && !statsSavedForCurrentGame) {
+            statsSavedForCurrentGame = true;
+            saveGameStatisticsToJson();
+        }
+    }
+
+    private JButton createCardButton(Card card, boolean playable) {
+        JButton btn = new JButton("<html><center>" + card.getColor() + "<br><b>" + card.getValue() + "</b></center></html>");
+        btn.setPreferredSize(new Dimension(115, 72));
+        btn.setBackground(toAwtColor(card.getColor()));
+        btn.setForeground(card.getColor() == CardColor.YELLOW ? Color.BLACK : Color.WHITE);
+        btn.setFocusPainted(false);
+
+        if (playable) {
+            btn.setBorder(BorderFactory.createLineBorder(new Color(0, 200, 80), 3));
+        } else {
+            btn.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 1));
+        }
+        return btn;
+    }
+
+    private Color toAwtColor(CardColor color) {
+        if (color == null) return Color.LIGHT_GRAY;
+        return switch (color) {
+            case RED -> new Color(210, 50, 50);
+            case YELLOW -> new Color(240, 200, 40);
+            case GREEN -> new Color(45, 160, 75);
+            case BLUE -> new Color(45, 110, 210);
+            case WILD -> new Color(45, 45, 45);
+        };
+    }
+
+    private void setControlsEnabled(boolean enabled) {
+        drawButton.setEnabled(enabled);
+        sayUnoCheckBox.setEnabled(enabled);
+        if (!enabled) {
+            challengeButton.setEnabled(false);
+        }
+    }
+
+    private void flushGameEvents() {
+        for (String ev : game.consumeEvents()) {
+            appendLog("[СОБЫТИЕ] " + ev);
+        }
+    }
+
+    private void appendLog(String line) {
+        logArea.append(line + "\n");
+        logArea.setCaretPosition(logArea.getDocument().getLength());
+    }
+
+    private void saveGameStatisticsToJson() {
+        try {
+            Path statsDir = Path.of("Statistic");
+            Files.createDirectories(statsDir);
+
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS"));
+            Path jsonFile = statsDir.resolve("game_" + timestamp + "_seed" + currentSeed + ".json");
+
+            GameStorage.saveToFile(game, jsonFile);
+
+            appendLog(">>> Статистика партии сохранена в JSON: " + jsonFile.getFileName());
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Партия завершена! Победитель: Игрок " + game.getWinnerIndex() +
+                            "\nВсего сыграно карт: " + game.getStats().getTotalCardsPlayed() +
+                            "\nСтатистика записана в файл:\n" + jsonFile.toAbsolutePath(),
+                    "Игра окончена",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException ex) {
+            appendLog("[ОШИБКА] Не удалось сохранить JSON-статистику: " + ex.getMessage());
+        }
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\src\test\java\uno\UnoGameTest.java ===
+package uno;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import uno.effect.EffectRegistry;
+import uno.exception.InvalidMoveException;
+import uno.extension.GameStats;
+import uno.extension.GameStorage;
+import uno.model.*;
+import uno.view.ConsoleView;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class UnoGameTest {
+
+    // =========================================================================
+    // БЛОК 1. НЕДОПУСТИМЫЕ ХОДЫ И ИСКЛЮЧЕНИЯ (Тесты 1–8)
+    // =========================================================================
+
+    @Test
+    @DisplayName("01. Исключение при ходе картой, не совпадающей ни по цвету, ни по номиналу")
+    public void test01_InvalidColorAndValueThrowsException() {
+        System.out.println("\n[ТЕСТ 01] Несовпадение цвета и номинала");
+        GameContext game = new GameContext(2, 100L);
+        game.startNewGame();
+
+        Card top = game.getDiscardPile().top();
+        CardColor wrongColor = (top.getColor() == CardColor.BLUE) ? CardColor.GREEN : CardColor.BLUE;
+        CardValue wrongValue = (top.getValue() == CardValue.NINE) ? CardValue.EIGHT : CardValue.NINE;
+        Card illegal = new Card(wrongColor, wrongValue, "NORMAL", EffectRegistry.get("NORMAL"));
+        game.getHands().get(0).addCard(illegal);
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(0, illegal, null, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("02. Исключение при попытке походить не в свою очередь")
+    public void test02_PlayOutOfTurnThrowsException() {
+        System.out.println("\n[ТЕСТ 02] Ход вне очереди");
+        GameContext game = new GameContext(3, 101L);
+        game.startNewGame();
+
+        Card p1Card = game.getHands().get(1).getCards().get(0);
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(1, p1Card, CardColor.RED, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("03. Исключение при попытке сыграть карту, которой нет на руке")
+    public void test03_PlayCardNotInHandThrowsException() {
+        System.out.println("\n[ТЕСТ 03] Попытка сыграть чужую/отсутствующую карту");
+        GameContext game = new GameContext(2, 102L);
+        game.startNewGame();
+
+        Card phantom = new Card(CardColor.WILD, CardValue.WILD, "WILD", EffectRegistry.get("WILD"));
+        game.getHands().get(0).getCards().removeIf(c -> c.equals(phantom));
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(0, phantom, CardColor.RED, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("04. Исключение при розыгрыше Wild без указания нового цвета (null)")
+    public void test04_WildWithoutChosenColorThrowsException() {
+        System.out.println("\n[ТЕСТ 04] Дикая карта без заказа цвета (null)");
+        GameContext game = new GameContext(2, 103L);
+        game.startNewGame();
+
+        Card wild = new Card(CardColor.WILD, CardValue.WILD, "WILD", EffectRegistry.get("WILD"));
+        game.getHands().get(0).addCard(wild);
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(0, wild, null, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("05. Исключение при заказе цвета WILD для дикой карты")
+    public void test05_WildWithWildColorThrowsException() {
+        System.out.println("\n[ТЕСТ 05] Дикая карта с недопустимым цветом WILD");
+        GameContext game = new GameContext(2, 104L);
+        game.startNewGame();
+
+        Card wild4 = new Card(CardColor.WILD, CardValue.WILD_DRAW_FOUR, "WILD_DRAW_FOUR", EffectRegistry.get("WILD_DRAW_FOUR"));
+        game.getHands().get(0).addCard(wild4);
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(0, wild4, CardColor.WILD, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("06. Исключение при попытке закрыть штраф +2 обычной картой того же цвета")
+    public void test06_NormalCardCannotStackOnDrawTwoPenalty() {
+        System.out.println("\n[ТЕСТ 06] Нельзя покрыть штраф +2 обычной картой");
+        GameContext game = new GameContext(2, 105L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card plusTwo = new Card(active, CardValue.DRAW_TWO, "DRAW_TWO", EffectRegistry.get("DRAW_TWO"));
+        Card normalSameColor = new Card(active, CardValue.SEVEN, "NORMAL", EffectRegistry.get("NORMAL"));
+
+        game.getHands().get(0).addCard(plusTwo);
+        game.getHands().get(1).addCard(normalSameColor);
+
+        game.playCard(0, plusTwo, null, false);
+        assertEquals(2, game.getPendingPenaltyDraw());
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.playCard(1, normalSameColor, null, false));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("07. Исключение при попытке совершить ход после завершения партии")
+    public void test07_ActionAfterGameOverThrowsException() {
+        System.out.println("\n[ТЕСТ 07] Действие после окончания партии");
+        GameContext game = new GameContext(2, 106L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card winningCard = new Card(active, CardValue.ONE, "NORMAL", EffectRegistry.get("NORMAL"));
+        game.getHands().get(0).getCards().clear();
+        game.getHands().get(0).addCard(winningCard);
+
+        game.playCard(0, winningCard, null, true);
+        assertTrue(game.isGameOver());
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.drawCardOrAcceptPenalty(1));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("08. Исключение при создании игры с некорректным числом игроков (< 2 или > 10)")
+    public void test08_InvalidPlayersCountThrowsException() {
+        System.out.println("\n[ТЕСТ 08] Проверка границ числа игроков (1 и 11)");
+        assertThrows(IllegalArgumentException.class, () -> new GameContext(1, 1L));
+        assertThrows(IllegalArgumentException.class, () -> new GameContext(11, 1L));
+        assertDoesNotThrow(() -> new GameContext(2, 1L));
+        assertDoesNotThrow(() -> new GameContext(10, 1L));
+        System.out.println("Границы [2..10] проверены успешно.");
+    }
+
+    // =========================================================================
+    // БЛОК 2. ГРАНИЧНЫЕ СИТУАЦИИ ПРАВИЛ УНО (Тесты 9–20)
+    // =========================================================================
+
+    @Test
+    @DisplayName("09. Граничный случай: автоматическая перетасовка сброса при пустой колоде")
+    public void test09_EmptyDeckReshufflesDiscardPile() {
+        System.out.println("\n[ТЕСТ 09] Перетасовка сброса при пустой колоде");
+        GameContext game = new GameContext(2, 777L);
+        ConsoleView view = new ConsoleView();
+
+        Card c1 = new Card(CardColor.RED, CardValue.ONE, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card c2 = new Card(CardColor.BLUE, CardValue.TWO, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card top = new Card(CardColor.GREEN, CardValue.THREE, "NORMAL", EffectRegistry.get("NORMAL"));
+
+        game.getDiscardPile().add(c1);
+        game.getDiscardPile().add(c2);
+        game.getDiscardPile().add(top);
+
+        game.drawCardOrAcceptPenalty(0);
+        view.renderEvents(game);
+
+        assertEquals(1, game.getHands().get(0).size());
+        assertEquals(1, game.getDeck().size());
+        assertEquals(1, game.getDiscardPile().size());
+        assertEquals(top, game.getDiscardPile().top());
+    }
+
+    @Test
+    @DisplayName("10. Граничный случай: исчерпание всех карт в колоде и сбросе вызывает IllegalStateException")
+    public void test10_CompletelyExhaustedCardsThrowsIllegalState() {
+        System.out.println("\n[ТЕСТ 10] Полное исчерпание всех карт в игре");
+        GameContext game = new GameContext(2, 888L);
+        Card onlyTop = new Card(CardColor.RED, CardValue.ZERO, "NORMAL", EffectRegistry.get("NORMAL"));
+        game.getDiscardPile().add(onlyTop);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> game.drawCardOrAcceptPenalty(0));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("11. Правило «УНО!»: своевременный выкрик спасает от штрафа")
+    public void test11_SayUnoPreventsPenalty() {
+        System.out.println("\n[ТЕСТ 11] Игрок вовремя сказал «УНО!»");
+        GameContext game = new GameContext(2, 201L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card c1 = new Card(active, CardValue.THREE, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card c2 = new Card(active, CardValue.FOUR, "NORMAL", EffectRegistry.get("NORMAL"));
+
+        game.getHands().get(0).getCards().clear();
+        game.getHands().get(0).addCard(c1);
+        game.getHands().get(0).addCard(c2);
+
+        game.playCard(0, c1, null, true);
+        assertEquals(1, game.getHands().get(0).size(), "Штрафные карты не должны начисляться");
+        System.out.println("На руке осталась ровно 1 карта без штрафа.");
+    }
+
+    @Test
+    @DisplayName("12. Правило «УНО!»: забытый выкрик при 1 оставшейся карте даёт штраф +2")
+    public void test12_ForgotUnoGivesTwoPenaltyCards() {
+        System.out.println("\n[ТЕСТ 12] Игрок забыл сказать «УНО!» -> штраф +2 карты");
+        GameContext game = new GameContext(2, 202L);
+        ConsoleView view = new ConsoleView();
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card c1 = new Card(active, CardValue.THREE, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card c2 = new Card(active, CardValue.FOUR, "NORMAL", EffectRegistry.get("NORMAL"));
+
+        game.getHands().get(0).getCards().clear();
+        game.getHands().get(0).addCard(c1);
+        game.getHands().get(0).addCard(c2);
+
+        game.playCard(0, c1, null, false);
+        view.renderEvents(game);
+
+        assertEquals(3, game.getHands().get(0).size(), "1 карта + 2 штрафные = 3 карты");
+    }
+
+    @Test
+    @DisplayName("13. Карта Reverse при 2 игроках работает как пропуск хода (ход возвращается сыгравшему)")
+    public void test13_ReverseWithTwoPlayersActsAsSkip() {
+        System.out.println("\n[ТЕСТ 13] Reverse на 2 игроков работает как Skip");
+        GameContext game = new GameContext(2, 203L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card reverse = new Card(active, CardValue.REVERSE, "REVERSE", EffectRegistry.get("REVERSE"));
+        game.getHands().get(0).addCard(reverse);
+
+        assertEquals(0, game.getCurrentPlayerIndex());
+        game.playCard(0, reverse, null, false);
+
+        assertEquals(0, game.getCurrentPlayerIndex(), "При 2 игроках ход должен вернуться к игроку 0");
+        System.out.println("Текущий игрок после Reverse: " + game.getCurrentPlayerIndex());
+    }
+
+    @Test
+    @DisplayName("14. Карта Reverse при 4 игроках меняет направление круга на COUNTER_CLOCKWISE")
+    public void test14_ReverseWithFourPlayersChangesDirection() {
+        System.out.println("\n[ТЕСТ 14] Reverse на 4 игроков разворачивает направление");
+        GameContext game = new GameContext(4, 204L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card reverse = new Card(active, CardValue.REVERSE, "REVERSE", EffectRegistry.get("REVERSE"));
+        game.getHands().get(0).addCard(reverse);
+
+        assertEquals(GameDirection.CLOCKWISE, game.getDirection());
+        game.playCard(0, reverse, null, false);
+
+        assertEquals(GameDirection.COUNTER_CLOCKWISE, game.getDirection());
+        assertEquals(3, game.getCurrentPlayerIndex(), "После 0 при обратном ходе должен ходить игрок 3");
+        System.out.println("Направление: " + game.getDirection() + ", следующий игрок: " + game.getCurrentPlayerIndex());
+    }
+
+    @Test
+    @DisplayName("15. Карта Skip пропускает следующего игрока")
+    public void test15_SkipSkipsNextPlayer() {
+        System.out.println("\n[ТЕСТ 15] Проверка эффекта Skip");
+        GameContext game = new GameContext(3, 205L);
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card skip = new Card(active, CardValue.SKIP, "SKIP", EffectRegistry.get("SKIP"));
+        game.getHands().get(0).addCard(skip);
+
+        game.playCard(0, skip, null, false);
+        assertEquals(2, game.getCurrentPlayerIndex(), "Игрок 1 должен быть пропущен, ход у игрока 2");
+        System.out.println("Игрок 1 пропущен, ход перешёл к игроку " + game.getCurrentPlayerIndex());
+    }
+
+    @Test
+    @DisplayName("16. Цепочка накопления штрафа +2 -> +4 -> +6 между тремя игроками")
+    public void test16_PenaltyStackingChainPlusSix() {
+        System.out.println("\n[ТЕСТ 16] Цепочка штрафов +2 -> +4 -> +6");
+        GameContext game = new GameContext(3, 206L);
+        ConsoleView view = new ConsoleView();
+        game.startNewGame();
+
+        CardColor active = game.getCurrentColor();
+        Card dt0 = new Card(active, CardValue.DRAW_TWO, "DRAW_TWO", EffectRegistry.get("DRAW_TWO"));
+        Card dt1 = new Card(CardColor.RED, CardValue.DRAW_TWO, "DRAW_TWO", EffectRegistry.get("DRAW_TWO"));
+        Card dt2 = new Card(CardColor.BLUE, CardValue.DRAW_TWO, "DRAW_TWO", EffectRegistry.get("DRAW_TWO"));
+
+        game.getHands().get(0).addCard(dt0);
+        game.getHands().get(1).addCard(dt1);
+        game.getHands().get(2).addCard(dt2);
+
+        game.playCard(0, dt0, null, false);
+        game.playCard(1, dt1, null, false);
+        game.playCard(2, dt2, null, false);
+        view.renderEvents(game);
+
+        assertEquals(6, game.getPendingPenaltyDraw());
+        int p0Before = game.getHands().get(0).size();
+        game.drawCardOrAcceptPenalty(0);
+        view.renderEvents(game);
+
+        assertEquals(p0Before + 6, game.getHands().get(0).size());
+        assertEquals(0, game.getPendingPenaltyDraw());
+    }
+
+    @Test
+    @DisplayName("17. Успешное оспаривание блефа Wild Draw Four (+4): штраф +4 уходит блефовавшему")
+    public void test17_ChallengeWildDrawFourSuccessWhenBluffing() {
+        System.out.println("\n[ТЕСТ 17] Успешное оспаривание блефа +4");
+        GameContext game = new GameContext(2, 207L);
+        ConsoleView view = new ConsoleView();
+        game.startNewGame();
+
+        CardColor initialColor = game.getCurrentColor();
+        CardColor newColor = (initialColor == CardColor.RED) ? CardColor.BLUE : CardColor.RED;
+
+        Card matchingCard = new Card(initialColor, CardValue.FIVE, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card wild4 = new Card(CardColor.WILD, CardValue.WILD_DRAW_FOUR, "WILD_DRAW_FOUR", EffectRegistry.get("WILD_DRAW_FOUR"));
+        game.getHands().get(0).addCard(matchingCard);
+        game.getHands().get(0).addCard(wild4);
+
+        int p0HandBefore = game.getHands().get(0).size();
+        game.playCard(0, wild4, newColor, false);
+        view.renderEvents(game);
+
+        boolean challengeSucceeded = game.challengeWildDrawFour(1);
+        view.renderEvents(game);
+
+        assertTrue(challengeSucceeded, "Оспаривание блефа должно быть успешным");
+        assertEquals(p0HandBefore - 1 + 4, game.getHands().get(0).size(), "Блефовавший игрок 0 должен получить +4 карты");
+        assertEquals(1, game.getCurrentPlayerIndex(), "Ход должен остаться у игрока 1");
+        assertEquals(0, game.getPendingPenaltyDraw());
+    }
+
+    @Test
+    @DisplayName("18. Проваленное оспаривание Wild Draw Four (+4): честный ход, оспоривший берёт 6 карт и пропускает ход")
+    public void test18_ChallengeWildDrawFourFailsWhenHonest() {
+        System.out.println("\n[ТЕСТ 18] Провал оспаривания честного +4 (штраф 6 карт)");
+        GameContext game = new GameContext(3, 208L);
+        ConsoleView view = new ConsoleView();
+        game.startNewGame();
+
+        CardColor initialColor = game.getCurrentColor();
+        CardColor otherColor = (initialColor == CardColor.RED) ? CardColor.BLUE : CardColor.RED;
+
+        game.getHands().get(0).getCards().removeIf(c -> c.getColor() == initialColor);
+        Card wild4 = new Card(CardColor.WILD, CardValue.WILD_DRAW_FOUR, "WILD_DRAW_FOUR", EffectRegistry.get("WILD_DRAW_FOUR"));
+        game.getHands().get(0).addCard(wild4);
+
+        int p1HandBefore = game.getHands().get(1).size();
+        game.playCard(0, wild4, otherColor, false);
+
+        boolean challengeSucceeded = game.challengeWildDrawFour(1);
+        view.renderEvents(game);
+
+        assertFalse(challengeSucceeded, "Оспаривание честного хода должно провалиться");
+        assertEquals(p1HandBefore + 6, game.getHands().get(1).size(), "Игрок 1 должен получить 4 + 2 = 6 карт");
+        assertEquals(2, game.getCurrentPlayerIndex(), "Игрок 1 пропускает ход, очередь у игрока 2");
+    }
+
+    @Test
+    @DisplayName("19. Нельзя оспорить Wild Draw Four, если предыдущей картой не была +4")
+    public void test19_ChallengeWithoutWildDrawFourThrowsException() {
+        System.out.println("\n[ТЕСТ 19] Попытка оспорить обычный ход");
+        GameContext game = new GameContext(2, 209L);
+        game.startNewGame();
+
+        InvalidMoveException ex = assertThrows(InvalidMoveException.class,
+                () -> game.challengeWildDrawFour(0));
+        System.out.println("Поймано: " + ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("20. Корректный переход через 0-го игрока при обратном направлении (0 -> 2 -> 1 -> 0)")
+    public void test20_CounterClockwiseWrapAround() {
+        System.out.println("\n[ТЕСТ 20] Циклический переход индексов против часовой стрелки");
+        GameContext game = new GameContext(3, 210L);
+        game.reverseDirection(); // COUNTER_CLOCKWISE
+
+        assertEquals(0, game.getCurrentPlayerIndex());
+        game.advanceTurn();
+        assertEquals(2, game.getCurrentPlayerIndex());
+        game.advanceTurn();
+        assertEquals(1, game.getCurrentPlayerIndex());
+        game.advanceTurn();
+        assertEquals(0, game.getCurrentPlayerIndex());
+        System.out.println("Цикл 0 -> 2 -> 1 -> 0 отработал корректно.");
+    }
+
+    // =========================================================================
+    // БЛОК 3. МОДЕЛИ, СТАТИСТИКА И СЕРИАЛИЗАЦИЯ (Тесты 21–27)
+    // =========================================================================
+
+    @Test
+    @DisplayName("21. Стандартная колода Уно содержит ровно 108 карт с правильным распределением")
+    public void test21_StandardDeckHas108Cards() {
+        System.out.println("\n[ТЕСТ 21] Проверка состава стандартной колоды (108 карт)");
+        Deck deck = new Deck();
+        deck.initializeStandardUnoDeck();
+
+        assertEquals(108, deck.size());
+        int wildCount = 0;
+        int zeroCount = 0;
+        while (!deck.isEmpty()) {
+            Card c = deck.draw();
+            if (c.getColor() == CardColor.WILD) wildCount++;
+            if (c.getValue() == CardValue.ZERO) zeroCount++;
+        }
+        assertEquals(8, wildCount, "Должно быть 4 WILD + 4 WILD_DRAW_FOUR = 8 диких карт");
+        assertEquals(4, zeroCount, "Должно быть ровно по одному нулю каждого из 4 цветов");
+        System.out.println("Состав колоды (108 карт, 8 диких, 4 нуля) подтверждён.");
+    }
+
+    @Test
+    @DisplayName("22. Сортировка руки игрока упорядочивает карты по цвету и номиналу")
+    public void test22_PlayerHandSorting() {
+        System.out.println("\n[ТЕСТ 22] Проверка сортировки карт на руке");
+        PlayerHand hand = new PlayerHand();
+        hand.addCard(new Card(CardColor.BLUE, CardValue.NINE, "NORMAL", EffectRegistry.get("NORMAL")));
+        hand.addCard(new Card(CardColor.RED, CardValue.FIVE, "NORMAL", EffectRegistry.get("NORMAL")));
+        hand.addCard(new Card(CardColor.RED, CardValue.ONE, "NORMAL", EffectRegistry.get("NORMAL")));
+
+        hand.sortHand();
+        assertEquals(CardColor.RED, hand.getCards().get(0).getColor());
+        assertEquals(CardValue.ONE, hand.getCards().get(0).getValue());
+        assertEquals(CardValue.FIVE, hand.getCards().get(1).getValue());
+        assertEquals(CardColor.BLUE, hand.getCards().get(2).getColor());
+        System.out.println("Отсортированная рука: " + hand.getCards());
+    }
+
+    @Test
+    @DisplayName("23. Фильтрация валидных ходов на руке по предикату isValidMove")
+    public void test23_PlayerHandValidCardsFilter() {
+        System.out.println("\n[ТЕСТ 23] Фильтрация допустимых карт на руке");
+        GameContext activeGame = new GameContext(2, 303L);
+        activeGame.startNewGame();
+        CardColor active = activeGame.getCurrentColor();
+
+        PlayerHand customHand = new PlayerHand();
+        Card validByColor = new Card(active, CardValue.SEVEN, "NORMAL", EffectRegistry.get("NORMAL"));
+        Card validWild = new Card(CardColor.WILD, CardValue.WILD, "WILD", EffectRegistry.get("WILD"));
+        CardColor badColor = (active == CardColor.RED) ? CardColor.BLUE : CardColor.RED;
+        Card invalid = new Card(badColor, CardValue.NINE, "NORMAL", EffectRegistry.get("NORMAL"));
+
+        customHand.addCard(validByColor);
+        customHand.addCard(validWild);
+        customHand.addCard(invalid);
+
+        List<Card> valid = customHand.getValidCards(activeGame::isValidMove);
+        assertTrue(valid.contains(validByColor));
+        assertTrue(valid.contains(validWild));
+        System.out.println("Найдено допустимых карт: " + valid.size() + " -> " + valid);
+    }
+
+    @Test
+    @DisplayName("24. Проверка наличия карт заданного цвета на руке игрока (hasColor)")
+    public void test24_PlayerHandHasColor() {
+        System.out.println("\n[ТЕСТ 24] Проверка наличия заданного цвета на руке");
+        PlayerHand hand = new PlayerHand();
+        hand.addCard(new Card(CardColor.RED, CardValue.SEVEN, "NORMAL", EffectRegistry.get("NORMAL")));
+        hand.addCard(new Card(CardColor.BLUE, CardValue.SKIP, "SKIP", EffectRegistry.get("SKIP")));
+
+        assertTrue(hand.hasColor(CardColor.RED));
+        assertTrue(hand.hasColor(CardColor.BLUE));
+        assertFalse(hand.hasColor(CardColor.GREEN));
+        System.out.println("Проверка hasColor отработала корректно.");
+    }
+
+    @Test
+    @DisplayName("25. Аналитика GameStats корректно считает частоту цветов и общее число сыгранных карт")
+    public void test25_GameStatsAnalytics() {
+        System.out.println("\n[ТЕСТ 25] Проверка аналитики GameStats");
+        GameStats stats = new GameStats();
+        stats.recordCardPlayed(0, new Card(CardColor.RED, CardValue.ONE, "NORMAL", EffectRegistry.get("NORMAL")));
+        stats.recordCardPlayed(1, new Card(CardColor.RED, CardValue.TWO, "NORMAL", EffectRegistry.get("NORMAL")));
+        stats.recordCardPlayed(0, new Card(CardColor.GREEN, CardValue.SKIP, "SKIP", EffectRegistry.get("SKIP")));
+
+        assertEquals(3, stats.getTotalCardsPlayed());
+        Map<CardColor, Long> freq = stats.getColorFrequency();
+        assertEquals(2L, freq.get(CardColor.RED));
+        assertEquals(1L, freq.get(CardColor.GREEN));
+        System.out.println("Статистика цветов: " + freq);
+    }
+
+    @Test
+    @DisplayName("26. Сериализация и десериализация в JSON сохраняет состояние игры и восстанавливает эффекты карт")
+    public void test26_JsonSerializationPreservesStateAndEffects() {
+        System.out.println("\n[ТЕСТ 26] JSON-сериализация и восстановление transient-эффектов");
+        GameContext game = new GameContext(3, 404L);
+        game.startNewGame();
+        for (int i = 0; i < 10 && !game.isGameOver(); i++) {
+            game.makeBotTurn();
+        }
+
+        String json = GameStorage.toJson(game);
+        GameContext restored = GameStorage.fromJson(json);
+
+        assertEquals(game.getCurrentPlayerIndex(), restored.getCurrentPlayerIndex());
+        assertEquals(game.getCurrentColor(), restored.getCurrentColor());
+        assertEquals(game.getDiscardPile().top(), restored.getDiscardPile().top());
+        assertNotNull(restored.getDiscardPile().top().getEffect(), "Transient CardEffect должен восстановиться через EffectRegistry");
+        System.out.println("JSON успешно восстановлен. Текущий игрок: " + restored.getCurrentPlayerIndex());
+    }
+
+    @Test
+    @DisplayName("27. Сохранение и загрузка состояния партии в файл на диске через GameStorage")
+    public void test27_SaveAndLoadToFile(@TempDir Path tempDir) throws IOException {
+        System.out.println("\n[ТЕСТ 27] Запись и чтение файла сохранения партии");
+        GameContext game = new GameContext(2, 505L);
+        game.startNewGame();
+        game.makeBotTurn();
+
+        Path saveFile = tempDir.resolve("uno_save.json");
+        GameStorage.saveToFile(game, saveFile);
+        GameContext loaded = GameStorage.loadFromFile(saveFile);
+
+        assertEquals(game.getCurrentPlayerIndex(), loaded.getCurrentPlayerIndex());
+        assertEquals(game.getStats().getTotalCardsPlayed(), loaded.getStats().getTotalCardsPlayed());
+        System.out.println("Файл успешно сохранён и прочитан: " + saveFile.getFileName());
+    }
+
+
+    @Test
+    @DisplayName("28. Полная партия по фиксированному seed (3 игрока): 100% воспроизводимость результата")
+    public void test28_FullGameDeterminismThreePlayers() {
+        System.out.println("\n[ТЕСТ 28] Полная партия по seed=123456789L (3 игрока)");
+        long seed = 123456789;
+
+        GameContext g1 = runFullBotGame(3, seed);
+        GameContext g2 = runFullBotGame(3, seed);
+
+        assertTrue(g1.isGameOver());
+        assertEquals(g1.getWinnerIndex(), g2.getWinnerIndex());
+        assertEquals(g1.getStats().getTotalCardsPlayed(), g2.getStats().getTotalCardsPlayed());
+        assertEquals(g1.getDiscardPile().top(), g2.getDiscardPile().top());
+
+        System.out.println("Итог (seed=" + seed + "): Победитель = Игрок " + g1.getWinnerIndex() +
+                ", сыграно карт = " + g1.getStats().getTotalCardsPlayed());
+    }
+
+    @Test
+    @DisplayName("29. Полная партия по фиксированному seed (2 игрока — дуэль с правилом Reverse=Skip)")
+    public void test29_FullGameDeterminismTwoPlayers() {
+        System.out.println("\n[ТЕСТ 29] Полная партия по seed=2026L (2 игрока)");
+        long seed = 2026;
+
+        GameContext g1 = runFullBotGame(2, seed);
+        GameContext g2 = runFullBotGame(2, seed);
+
+        assertTrue(g1.isGameOver());
+        assertEquals(g1.getWinnerIndex(), g2.getWinnerIndex());
+        assertEquals(g1.getStats().getTotalCardsPlayed(), g2.getStats().getTotalCardsPlayed());
+        System.out.println("Дуэль завершена: Победитель = Игрок " + g1.getWinnerIndex() +
+                ", сыграно карт = " + g1.getStats().getTotalCardsPlayed());
+    }
+
+    @Test
+    @DisplayName("30. Полная партия по фиксированному seed (4 игрока)")
+    public void test30_FullGameDeterminismFourPlayers() {
+        System.out.println("\n[ТЕСТ 30] Полная партия по seed=424242L (4 игрока)");
+        long seed = 424242;
+
+        GameContext g1 = runFullBotGame(4, seed);
+        GameContext g2 = runFullBotGame(4, seed);
+
+        assertTrue(g1.isGameOver());
+        assertEquals(g1.getWinnerIndex(), g2.getWinnerIndex());
+        assertEquals(g1.getStats().getTotalCardsPlayed(), g2.getStats().getTotalCardsPlayed());
+        System.out.println("Партия на 4 игроков завершена: Победитель = Игрок " + g1.getWinnerIndex() +
+                ", сыграно карт = " + g1.getStats().getTotalCardsPlayed());
+    }
+
+    @Test
+    @DisplayName("31. Полная партия по фиксированному seed (6 игроков с многократной перетасовкой колоды)")
+    public void test31_FullGameDeterminismSixPlayersWithReshuffles() {
+        System.out.println("\n[ТЕСТ 31] Полная партия по seed=999999L (6 игроков)");
+        long seed = 999999;
+
+        GameContext g1 = runFullBotGame(6, seed);
+        GameContext g2 = runFullBotGame(6, seed);
+
+        assertTrue(g1.isGameOver());
+        assertEquals(g1.getWinnerIndex(), g2.getWinnerIndex());
+        assertEquals(g1.getStats().getTotalCardsPlayed(), g2.getStats().getTotalCardsPlayed());
+        System.out.println("Партия на 6 игроков завершена: Победитель = Игрок " + g1.getWinnerIndex() +
+                ", сыграно карт = " + g1.getStats().getTotalCardsPlayed());
+    }
+
+    @Test
+    @DisplayName("32. Партии с разными seed дают различный ход игры")
+    public void test32_DifferentSeedsProduceDifferentGames() {
+        System.out.println("\n[ТЕСТ 32] Сравнение партий с разными seed");
+        GameContext g1 = runFullBotGame(3, 11111);
+        GameContext g2 = runFullBotGame(3, 98765);
+
+        assertTrue(g1.isGameOver() && g2.isGameOver());
+        boolean differs = !g1.getWinnerIndex().equals(g2.getWinnerIndex())
+                || g1.getStats().getTotalCardsPlayed() != g2.getStats().getTotalCardsPlayed();
+        assertTrue(differs, "Разные посевы должны приводить к разному развитию партии");
+        System.out.println("Seed 11111 -> карт: " + g1.getStats().getTotalCardsPlayed() +
+                " | Seed 98765 -> карт: " + g2.getStats().getTotalCardsPlayed());
+    }
+
+    private GameContext runFullBotGame(int playersCount, long seed) {
+        GameContext game = new GameContext(playersCount, seed);
+        game.startNewGame();
+        int safetyCounter = 0;
+        while (!game.isGameOver() && safetyCounter < 5000) {
+            game.makeBotTurn();
+            safetyCounter++;
+        }
+        return game;
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\UnoExternalClient\src\main\java\client\Main.java ===
+package client;
+
+import uno.view.UnoGuiView;
+
+public class Main {
+    public static void main(String[] args) {
+        long seed = (args.length > 0) ? Long.parseLong(args[0]) : 206;
+        UnoGuiView.launch(seed);
+    }
+}
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\UnoExternalClient\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ru.external</groupId>
+    <artifactId>uno-external-client</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Подключаем библиотеку uno-game извне как Maven-зависимость -->
+        <dependency>
+            <groupId>ru.student</groupId>
+            <artifactId>uno-game</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
+</project>
+
+=== C:\Users\Lazur\IdeaProjects\Task_2_OOP\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ru.student</groupId>
+    <artifactId>uno-game</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.0</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.1.2</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

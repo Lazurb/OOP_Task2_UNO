@@ -15,7 +15,6 @@ public class DiscardPile {
         return pile.get(pile.size() - 1);
     }
 
-    // Забирает все карты, кроме верхней, для перетасовки обратно в колоду
     public List<Card> takeAllExceptTop() {
         if (pile.size() <= 1) {
             return new ArrayList<>();

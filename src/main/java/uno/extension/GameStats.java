@@ -9,15 +9,13 @@ import java.util.stream.Collectors;
 public class GameStats {
     private Map<Integer, List<Card>> playedCardsByPlayer = new HashMap<>();
     private Integer winnerIndex;
-    private int winnerScore;
 
     public void recordCardPlayed(int playerIndex, Card card) {
         playedCardsByPlayer.computeIfAbsent(playerIndex, k -> new ArrayList<>()).add(card);
     }
 
-    public void recordWinner(int winnerIndex, int score) {
+    public void recordWinner(int winnerIndex) {
         this.winnerIndex = winnerIndex;
-        this.winnerScore = score;
     }
 
     public int getTotalCardsPlayed() {
@@ -32,6 +30,7 @@ public class GameStats {
                 .collect(Collectors.groupingBy(Card::getColor, Collectors.counting()));
     }
 
-    public Integer getWinnerIndex() { return winnerIndex; }
-    public int getWinnerScore() { return winnerScore; }
+    public Integer getWinnerIndex() {
+        return winnerIndex;
+    }
 }
